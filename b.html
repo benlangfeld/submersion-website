@@ -6,6 +6,7 @@
     <meta name="color-scheme" content="dark light" />
     <meta name="robots" content="noindex" />
     <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'" />
 
     <title>Buddy card - Submersion</title>
     <meta
@@ -63,6 +64,9 @@
         <h1>This link is not a buddy card</h1>
         <p class="lead">The link is damaged or incomplete, so there is nothing to show.</p>
         <p>Scan the code or tap the tag again. If it still fails, ask your buddy to share their card again from Submersion.</p>
+        <div class="actions">
+          <a class="button" href="/#download">Get Submersion</a>
+        </div>
       </section>
 
       <!-- State: opened with no card at all -->

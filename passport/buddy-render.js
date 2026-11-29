@@ -4,11 +4,22 @@
 import { parseBuddyCard } from "./buddy-card.js";
 import { formatDate } from "./display.js";
 
-// A tel: link for a phone number as the diver typed it, keeping only what a
-// dialler reads; null when nothing callable is left.
+// One phone number as people write it: an optional leading +, digits, and
+// spaces, dashes, dots or parentheses between them, then optionally an
+// extension (ext, ext., extension or x).
+const PHONE = /^(\+?[0-9 ().-]*[0-9][0-9 ().-]*?)\s*(?:(?:ext\.?|extension|x)\s*([0-9]+))?$/i;
+
+// A tel: link for a phone number as the diver typed it; null unless the text
+// is one number, so a tap never dials something other than what is shown.
+// A trunk (0) after a country code is not dialled, and an extension becomes
+// RFC 3966's ;ext=.
 export function phoneHref(phone) {
-  const dial = phone.replace(/[^0-9+*#]/g, "");
-  return /[0-9]/.test(dial) ? `tel:${dial.replaceAll("#", "%23")}` : null;
+  const m = PHONE.exec(phone.trim());
+  if (!m) return null;
+  const number = m[1].startsWith("+") ? m[1].replace(/\(\s*0\s*\)/, "") : m[1];
+  const digits = number.replace(/[^0-9+]/g, "");
+  if (!/[0-9]/.test(digits)) return null;
+  return `tel:${digits}${m[2] ? `;ext=${m[2]}` : ""}`;
 }
 
 // Characters that would turn a mailto: link into more than an address
@@ -20,7 +31,12 @@ const EMAIL = /^[^\s@?&#<>"]+@[^\s@?&#<>"]+\.[^\s@?&#<>"]+$/;
 export function emailHref(email) {
   if (!EMAIL.test(email)) return null;
   const [local, domain] = email.split("@");
-  return `mailto:${encodeURIComponent(local)}@${encodeURIComponent(domain)}`;
+  try {
+    return `mailto:${encodeURIComponent(local)}@${encodeURIComponent(domain)}`;
+  } catch {
+    // A lone surrogate, which no address holds and which cannot be encoded.
+    return null;
+  }
 }
 
 // [label, value, href] rows for the fields the card carries, href null for

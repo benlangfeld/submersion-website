@@ -22,8 +22,16 @@ test("iOS: the app handles /c, /g, /f and /b links", () => {
   assert.deepEqual(detail.appIDs, ["8U3RSKF42Q.app.submersion"]);
   assert.deepEqual(
     detail.components.map((c) => c["/"]),
-    ["/c", "/c/*", "/g", "/g/*", "/f", "/f/*", "/b", "/b/*"],
+    ["/c", "/c/*", "/g", "/g/*", "/f", "/f/*", "/b"],
   );
+});
+
+test("iOS: only a /b link that carries a card opens the app", () => {
+  // The app ignores a /b link without a card, so a bare /b stays on the
+  // page, which explains buddy cards.
+  const [detail] = read(".well-known/apple-app-site-association").applinks.details;
+  const buddy = detail.components.find((c) => c["/"] === "/b");
+  assert.equal(buddy["#"], "?*");
 });
 
 test("Android: only release signing keys are trusted", () => {

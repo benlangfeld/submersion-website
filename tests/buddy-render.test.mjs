@@ -113,11 +113,30 @@ test("phone and email are links that call and write to the diver", () => {
   assert.equal(linkIn(doc, "Social handle"), undefined);
 });
 
-test("a phone link keeps only what a dialler reads", () => {
+test("a phone link dials the one number shown", () => {
   assert.equal(phoneHref("+1 (555) 010-0123"), "tel:+15550100123");
-  assert.equal(phoneHref("555 0100 ext. 12"), "tel:555010012");
-  assert.equal(phoneHref("*31#"), "tel:*31%23");
+  assert.equal(phoneHref("+44.7700.900123"), "tel:+447700900123");
+  assert.equal(phoneHref("07700 900123"), "tel:07700900123");
+});
+
+test("a trunk 0 after a country code is not dialled", () => {
+  assert.equal(phoneHref("+44 (0)7700 900123"), "tel:+447700900123");
+  assert.equal(phoneHref("+44(0) 7700 900123"), "tel:+447700900123");
+});
+
+test("an extension is dialled as an extension", () => {
+  assert.equal(phoneHref("555 0100 ext. 12"), "tel:5550100;ext=12");
+  assert.equal(phoneHref("+1 555 0100 x12"), "tel:+15550100;ext=12");
+  assert.equal(phoneHref("+1 555 0100 extension 12"), "tel:+15550100;ext=12");
+});
+
+test("a phone that is not one number gets no link", () => {
   assert.equal(phoneHref("call me"), null);
+  assert.equal(phoneHref("home 555 1234, mobile 555 5678"), null);
+  assert.equal(phoneHref("1-800-FLOWERS"), null);
+  assert.equal(phoneHref("*31#"), null);
+  assert.equal(phoneHref("5+55"), null);
+  assert.equal(phoneHref("()"), null);
 });
 
 test("an email link is only made from something shaped like an address", () => {
@@ -126,6 +145,16 @@ test("an email link is only made from something shaped like an address", () => {
   assert.equal(emailHref("sam@example.com?subject=hi&bcc=x@y.z"), null);
   assert.equal(emailHref("not an email"), null);
   assert.equal(emailHref("a@b@c"), null);
+  assert.equal(emailHref("\ud800@example.com"), null);
+});
+
+test("an email that cannot be encoded still shows the card", () => {
+  const doc = render(encode({ v: 1, i: "x", n: "Sam", e: "\ud800@example.com", d: 3 }));
+  assert.equal(doc.byId.card.hidden, false);
+  assert.deepEqual(rows(doc), [
+    ["Email", "\ud800@example.com"],
+    ["Dives", "3"],
+  ]);
 });
 
 test("a phone or email that cannot be a link stays text", () => {

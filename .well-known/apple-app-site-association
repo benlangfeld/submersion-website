@@ -10,8 +10,7 @@
           { "/": "/g/*" },
           { "/": "/f", "comment": "Signed fill records" },
           { "/": "/f/*" },
-          { "/": "/b", "comment": "Buddy cards" },
-          { "/": "/b/*" }
+          { "/": "/b", "#": "?*", "comment": "Buddy cards" }
         ]
       }
     ]

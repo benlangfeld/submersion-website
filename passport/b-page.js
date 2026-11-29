@@ -9,3 +9,7 @@ renderBuddyCardPage({
   locale: navigator.language || "en",
   now: new Date(),
 });
+
+// A link that differs only after the # opens in this page without loading it
+// again, which would leave the previous card on screen.
+window.addEventListener("hashchange", () => window.location.reload());

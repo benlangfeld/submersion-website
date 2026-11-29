@@ -14,28 +14,54 @@ const MAX_NAME = 200;
 const MAX_TEXT = 500;
 const MAX_DIVES = 100000;
 const MAX_CERTS = 50;
-const BASE64URL = /^[A-Za-z0-9_-]*$/;
+// Dart's base64Url.decode also takes the standard alphabet's + and /, and
+// padding.
+const BASE64 = /^[A-Za-z0-9_+/-]*={0,2}$/;
 
-// The JSON a payload carries, or null when it is not base64url, UTF-8 and
-// JSON.
+// A JSON number written with a point or an exponent, such as 118.0, which
+// Dart's jsonDecode reads as a double: the app's `is int` checks refuse it,
+// while its `== 1` still equals 1. Browsers without the reviver's source
+// context read such a number as the integer it equals.
+class JsonDouble {
+  constructor(value) {
+    this.value = value;
+  }
+}
+const INT_LITERAL = /^-?[0-9]+$/;
+
+function keepIntsAsWritten(key, value, context) {
+  const source = context?.source;
+  return typeof value === "number" && source !== undefined && !INT_LITERAL.test(source)
+    ? new JsonDouble(value)
+    : value;
+}
+
+// value == 1 as Dart compares it, where 1.0 equals 1.
+const isOne = (value) => (value instanceof JsonDouble ? value.value : value) === 1;
+
+// The JSON a payload carries, or null when it is not base64, UTF-8 and JSON.
 function decodePayload(payload) {
-  if (!BASE64URL.test(payload)) return null;
+  if (!BASE64.test(payload)) return null;
   try {
     const padded = payload.padEnd(Math.ceil(payload.length / 4) * 4, "=");
     const binary = atob(padded.replaceAll("-", "+").replaceAll("_", "/"));
     const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    const json = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return JSON.parse(json, keepIntsAsWritten);
   } catch {
     return null;
   }
 }
+
+// Dart's String.trim, which also removes U+0085 (NEL); JavaScript's keeps it.
+const dartTrim = (value) => value.replace(/^[\s\u0085]+|[\s\u0085]+$/g, "");
 
 const isString = (value) => typeof value === "string";
 
 // Text as the app keeps it: trimmed, and absent when empty or overlong.
 function text(value) {
   if (!isString(value)) return null;
-  const t = value.trim();
+  const t = dartTrim(value);
   return t === "" || t.length > MAX_TEXT ? null : t;
 }
 
@@ -72,16 +98,16 @@ export function parseBuddyCard(payload, now = new Date()) {
   if (json === null || typeof json !== "object" || Array.isArray(json)) return { ok: false };
   const { i: id, n: name } = json;
   if ((id != null && !isString(id)) || (name != null && !isString(name))) return { ok: false };
-  if (id == null || id.trim() === "" || id.length > MAX_ID) return { ok: false };
-  if (name == null || name.trim() === "") return { ok: false };
+  if (id == null || dartTrim(id) === "" || id.length > MAX_ID) return { ok: false };
+  if (name == null || dartTrim(name) === "") return { ok: false };
 
   const format = Number.isInteger(json.v) ? json.v : BUDDY_CARD_FORMAT;
   return {
     ok: true,
     format,
     newerFormat: format > BUDDY_CARD_FORMAT,
-    trimmed: json.t === 1,
-    name: name.trim().slice(0, MAX_NAME),
+    trimmed: isOne(json.t),
+    name: dartTrim(name).slice(0, MAX_NAME),
     phone: text(json.p),
     email: text(json.e),
     social: text(json.s),

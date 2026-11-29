@@ -114,6 +114,38 @@ test("skips certifications without an agency and a name, and keeps at most 50", 
   assert.equal(parse({ v: 1, i: "x", n: "Sam", c: "OW" }).certs.length, 0);
 });
 
+test("reads a padded payload in the standard base64 alphabet, as the app does", () => {
+  // {"v":1,"i":"x","n":"Sam ~~~ ???!"}, with "+", "/" and "=" padding.
+  const card = parseBuddyCard("eyJ2IjoxLCJpIjoieCIsIm4iOiJTYW0gfn5+ID8/PyEifQ==", now);
+  assert.equal(card.ok, true);
+  assert.equal(card.name, "Sam ~~~ ???!");
+  assert.equal(parseBuddyCard("eyJ2IjoxLCJpIjoieCIsIm4iOiJTYW0gfn5+ID8/PyEifQ===", now).ok, false);
+  assert.equal(parseBuddyCard("eyJ2IjoxLCJpIjoieCIsIm4iOiJTYW0gfn5+ID8/PyEifQ=x", now).ok, false);
+});
+
+// A payload from raw JSON text, to write numbers as the app's decoder sees them.
+const parseRaw = (json) => parseBuddyCard(Buffer.from(json, "utf8").toString("base64url"), now);
+
+test("a number written with a point or an exponent is not an integer, as in the app", () => {
+  const card = parseRaw('{"v":2.0,"i":"x","n":"Sam","d":118.0,"f":2.016e3}');
+  assert.equal(card.ok, true);
+  assert.equal(card.format, BUDDY_CARD_FORMAT);
+  assert.equal(card.newerFormat, false);
+  assert.equal(card.dives, null);
+  assert.equal(card.since, null);
+  assert.equal(parseRaw('{"v":1,"i":"x","n":"Sam","d":118}').dives, 118);
+  // The app compares the trimmed flag with ==, where 1.0 equals 1.
+  assert.equal(parseRaw('{"v":1,"i":"x","n":"Sam","t":1.0}').trimmed, true);
+});
+
+test("trims the whitespace the app trims, U+0085 included", () => {
+  assert.equal(parse({ v: 1, i: "x", n: "\u0085" }).ok, false);
+  assert.equal(parse({ v: 1, i: "\u0085", n: "Sam" }).ok, false);
+  const card = parse({ v: 1, i: "x", n: "\u0085Sam\u0085", p: "\u0085 555 0100 \u0085" });
+  assert.equal(card.name, "Sam");
+  assert.equal(card.phone, "555 0100");
+});
+
 test("ignores a photo, which a link never carries", () => {
   assert.equal("photo" in parse({ v: 1, i: "x", n: "Sam", ph: "AAAA" }), false);
 });
