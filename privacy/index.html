@@ -71,7 +71,7 @@
             to back it up to a service you control.
           </p>
           <!-- legal:meta:begin -->
-          <p class="legal__meta">App: Submersion · Last updated: 2026-12-22</p>
+          <p class="legal__meta">App: Submersion · Last updated: 2026-12-25</p>
           <!-- legal:meta:end -->
 
           <div class="legal__body">
@@ -181,6 +181,10 @@
             </div>
             <p>These are independent organisations with their own privacy policies. They are not partners of Submersion, receive no payment from us and send us nothing. We ask them a question on your behalf and show you the answer.</p>
             <p>If you would rather not contact them, do not open those features. Maps can also be used offline by downloading a region in advance, which avoids further tile requests for that area.</p>
+            <h3>Searching for a dive center's details</h3>
+            <p>When you add or edit a dive center, <strong>Search for details</strong> looks it up by name on OpenStreetMap Nominatim. Tapping it sends the text in its search box: the center's name, with its city and country if you have filled them in, or whatever you type there instead. It also sends the language you want place names in. Nothing about you or your dives is sent, and nothing is sent while you type. OpenStreetMap sees that text and the IP address the request came from.</p>
+            <h3>Where place lookups are sent</h3>
+            <p>Before it looks up a place or a dive center, Submersion asks GitHub which server to use, at most about once an hour. OpenStreetMap requires that we can move the app off its service without an update, and this is how we do it. Like the update check, it sends nothing about you or your diving; GitHub sees a request from your IP address. If the server ever changes, we will name the new one here.</p>
             <h3>Downloading the marine life identification model</h3>
             <p>On iPhone, iPad and Mac, opening Marine life identification in Settings asks GitHub whether a species model is available, and choosing Download fetches it (about 633 MB) from GitHub. Like the update check, this sends nothing about you or your diving; GitHub sees a request from your IP address. Identifying species in your photos and videos then happens on your device, and they are not sent anywhere for it.</p>
             <h3>Marine life identification on Windows</h3>
@@ -234,7 +238,7 @@
               <li>No data transmitted to any Submersion server, because none exists</li>
             </ul>
             <p>Your dive log leaves your device only through the optional backup, sync and media upload features described above, and only to a storage account you connect and control.</p>
-            <p>Separately from that, the online features described above send coordinates to public map, weather, tide and marine data services in order to answer a question you asked. That is a real transfer and we would rather name it than hide it behind the word "never". It is limited to coordinates, it carries nothing that identifies you, and it happens only when you open the feature that needs it.</p>
+            <p>Separately from that, the online features described above send coordinates to public map, weather, tide and marine data services in order to answer a question you asked. That is a real transfer and we would rather name it than hide it behind the word "never". It is limited to coordinates and to the text of a dive center search, it carries nothing that identifies you, and it happens only when you open the feature that needs it.</p>
             <h2 id="device-permissions">Device Permissions</h2>
             <p>Submersion requests the following permissions only as needed for specific features:</p>
             <div class="legal__table">
