@@ -91,7 +91,8 @@
               <li><strong>Dive computer data:</strong> depth profiles, tank information, and telemetry downloaded via Bluetooth</li>
             </ul>
             <h2 id="data-storage">Data Storage</h2>
-            <p>All data is stored locally on your device in a SQLite database. Submersion does not operate any remote servers. No data is ever transmitted to a server owned or operated by Submersion, because no such server exists.</p>
+            <p>Your dive log is stored locally on your device in a SQLite database. No part of it is ever sent to a server operated by Submersion.</p>
+            <p>Submersion operates one small online service, and it handles only problem reports. In versions of the app that offer the "Report a problem" form, a report you write and choose to send passes through it. See <a href="#problem-reports">Problem Reports</a>.</p>
             <p><strong>Encrypting that database is optional and is off unless you turn it on.</strong> You can enable encryption at rest in Settings, under Security, which protects the database with a passphrase and can unlock it with your fingerprint or face. Until you do, the database is an ordinary unencrypted file on your device, protected by your device's own lock screen and storage encryption but not by Submersion.</p>
             <p>Data can leave your device only to storage you already own, and only when you choose to set that up. There are two separate features that do this, and they protect your data differently. The difference matters, so it is spelled out below.</p>
             <h2 id="backup-and-sync">Backup and Sync</h2>
@@ -222,6 +223,31 @@
               </table>
             </div>
             <p>Each is optional, off until you set it up, and can be disconnected at any time. Your credentials for these services are held in your device's secure keychain and are never sent to Submersion.</p>
+            <h2 id="problem-reports">Problem Reports</h2>
+            <p>Optional. Nothing is sent until you have seen a preview, ticked the box that agrees to publication and pressed Send. This section applies to versions of the app that offer the "Report a problem" form in Settings, under About.</p>
+            <p><strong>A report is public.</strong> It is published as an issue, or as a comment on one, in Submersion's repository on GitHub, where anyone can read, copy and index it. Please leave out anything private.</p>
+            <p>What becomes public:</p>
+            <ul>
+              <li>The text you write: a title, a description and, for a bug, the steps to reproduce it and what you expected</li>
+              <li>The app version, your platform and its version (in a browser, the browser's name and version)</li>
+              <li>A short random reference for the report</li>
+              <li>Your GitHub username, only if you enter it</li>
+            </ul>
+            <p>Before it publishes anything, the service searches GitHub for similar issues using your title, and checks that the username exists if you entered one.</p>
+            <p>What the service receives and does not publish:</p>
+            <ul>
+              <li><strong>A random installation ID</strong> and a random key for the report. Neither is derived from your device, your diver profile or your dive log.</li>
+              <li><strong>Your IP address</strong>, which it turns into a keyed hash to limit how many reports one address can send. The hash is deleted within 24 hours.</li>
+            </ul>
+            <p>What the service keeps, for as long as it keeps it:</p>
+            <ul>
+              <li>For each report: its ID, hashes of the key, of the installation ID and of the published text, the issue or comment number, the time and whether the issue is open. It never stores your text. This record is deleted 30 days after the issue is closed or deleted. If a report never reached GitHub, its record is deleted 30 days after you sent it.</li>
+              <li>If an installation is blocked for abuse: the hash of its installation ID and the number of the issue or comment that led to the block, until the block is lifted.</li>
+            </ul>
+            <p>No part of your dive log is attached. Drafts and the list of reports you have sent stay on your device, are not synced and are not included in Submersion's backups.</p>
+            <p><strong>Who processes this.</strong> The service runs on Cloudflare, and the published report is held by GitHub. Both are companies based in the United States, so a report may be processed outside your country and outside the European Union. Their own privacy policies apply to what they handle.</p>
+            <p><strong>Removing a report.</strong> "Remove" under "My reports" deletes the report from your device and its key from the service at once. To stop abuse, the service keeps the link between the issue and the installation ID's hash for up to 30 more days. The public text stays on GitHub. To have it removed, write to privacy@submersion.app and include the issue number.</p>
+            <p><strong>Children.</strong> If you are under 16, you may need a parent's consent to send a report. The age depends on your country. See also <a href="#children">Children</a>.</p>
             <h2 id="health-data">Health Data</h2>
             <p>On iOS, Submersion can optionally read dive workout data from Apple HealthKit. This data is:</p>
             <ul>
@@ -237,9 +263,10 @@
               <li>No advertising networks</li>
               <li>No account creation required</li>
               <li>No third-party SDKs that collect user data</li>
-              <li>No data transmitted to any Submersion server, because none exists</li>
+              <li>No dive data transmitted to any Submersion server</li>
             </ul>
             <p>Your dive log leaves your device only through the optional backup, sync and media upload features described above, and only to a storage account you connect and control.</p>
+            <p>A problem report is the one thing Submersion publishes for you, and only when you agree to it. It never contains data from your dive log unless you type it in yourself.</p>
             <p>Separately from that, the online features described above send coordinates to public map, weather, tide and marine data services in order to answer a question you asked. That is a real transfer and we would rather name it than hide it behind the word "never". It is limited to coordinates and to the text of a dive center search, it carries nothing that identifies you, and it happens only when you open the feature that needs it.</p>
             <h2 id="device-permissions">Device Permissions</h2>
             <p>Submersion requests the following permissions only as needed for specific features:</p>
@@ -290,6 +317,7 @@
               <li>Uninstalling Submersion removes all locally stored data from your device.</li>
               <li>Deleting a buddy deletes what Submersion holds about that person, including their photo and contact details.</li>
               <li>Backups, synced data and uploaded media can be deleted directly from the cloud storage account you connected, whichever provider it is.</li>
+              <li>Problem reports you have sent can be removed as described under <a href="#problem-reports">Problem Reports</a>.</li>
             </ul>
             <h2 id="children">Children</h2>
             <p>Submersion is not directed at children under the age of 13. We do not knowingly collect personal information from children under 13. If you believe a child under 13 has provided data through the app, please contact us so we can take appropriate action.</p>
